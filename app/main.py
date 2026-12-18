@@ -1,6 +1,5 @@
 from fastapi import FastAPI
-
-from app.infra.external.OpenMeteoClient import get_weather
+from app.controller.forecast_controller import router as weather_router
 
 app = FastAPI(
     title = "OpenWeather Integration",
@@ -8,10 +7,9 @@ app = FastAPI(
     version = "1.0.0"
 )
 
+app.include_router(weather_router)
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
 
-@app.get("/weather")
-async def weather():
-    return await get_weather()
