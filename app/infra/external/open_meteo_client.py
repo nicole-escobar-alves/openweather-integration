@@ -1,5 +1,8 @@
 import httpx
-from app.infra.external.model.forecast import Forecast
+from app.domain.model.forecast import Forecast
+from app.domain.model.geocoding import Geocoding
+from app.infra.external.model.geocoding_response import GeocodingResponse
+
 
 from app.infra.external.config import (
     FORECAST_BASE_URL,
@@ -12,10 +15,28 @@ async def get_forecast() -> dict:
         latitude=-23.55,
         longitude=-46.63
     )
-
-        
+  
     async with httpx.AsyncClient(timeout=10.0) as client:
         response = await client.get(FORECAST_BASE_URL, params=params.model_dump(exclude_none=True))
         response.raise_for_status()
 
         return response.json()
+
+async def get_city_or_postal_code(geo: Geocoding) -> list[GeocodingResponse]:
+
+    async with httpx.AsyncClient(timeout=10.0) as client:
+            
+        response = await client.get(
+            GEOCODING_BASE_URL, 
+            params=geo.model_dump(exclude_none=True)
+        )
+        
+        response.raise_for_status()
+
+        data = response.json()
+
+        return [
+            GeocodingResponse.model_validate(result)
+            for result in data.get("results", [])
+        ]
+
