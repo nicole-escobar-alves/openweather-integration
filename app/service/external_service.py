@@ -5,10 +5,7 @@ class ExternalService:
 
     @staticmethod
     async def get_geocoding(geo:Geocoding):
-        
-        
+          
         result = await get_city_or_postal_code(geo)
 
         return result
-    
-

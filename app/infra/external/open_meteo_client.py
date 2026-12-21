@@ -1,7 +1,7 @@
 import httpx
 from app.domain.model.forecast import Forecast
-from app.domain.model.geocoding import Geocoding
-from app.infra.external.model.geocoding_response import GeocodingResponse
+from app.domain.model.geocoding import Location 
+from app.infra.external.model.geocoding_response import OpenMeteoGeocodingResponse
 
 
 from app.infra.external.config import (
@@ -22,7 +22,7 @@ async def get_forecast() -> dict:
 
         return response.json()
 
-async def get_city_or_postal_code(geo: Geocoding) -> list[GeocodingResponse]:
+async def get_city_or_postal_code(geo: Location) -> list[OpenMeteoGeocodingResponse]:
 
     async with httpx.AsyncClient(timeout=10.0) as client:
             
@@ -36,7 +36,7 @@ async def get_city_or_postal_code(geo: Geocoding) -> list[GeocodingResponse]:
         data = response.json()
 
         return [
-            GeocodingResponse.model_validate(result)
+            OpenMeteoGeocodingResponse.model_validate(result)
             for result in data.get("results", [])
         ]
 

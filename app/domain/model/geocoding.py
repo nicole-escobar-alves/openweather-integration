@@ -1,16 +1,14 @@
 
-from fastapi import Query
-from pydantic import BaseModel, Field
+from dataclasses import dataclass
 
-class Geocoding(BaseModel):
-  
-    name: str = Field(..., min_length=1, max_length=100, description="Name of the city.")
-    language: str = Field("Portuguese", min_length=1, max_length=100, description="Return translated results.")
-    count: int = Field(
-        default=10,
-        ge=1,
-        le=100,
-        description="The number of search results to return."
-    )
-    countryCode: str = Field("Brazil", min_length=1, max_length=100, description="Country code, which the results will be filtered for.")
-   
+
+@dataclass
+class Location:
+
+    external_id: int
+    name: str
+    latitude: float
+    longitude: float
+    elevation: float | None = None
+    country_id: int | None = None
+    country: str | None = None

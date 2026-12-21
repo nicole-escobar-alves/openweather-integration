@@ -1,7 +1,7 @@
 
 from pydantic import BaseModel, Field
 
-class GeocodingResponse(BaseModel):
+class OpenMeteoGeocodingResponse(BaseModel):
 
     id: int
     name: str
