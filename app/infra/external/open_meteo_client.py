@@ -1,7 +1,7 @@
 import httpx
-from app.domain.model.forecast import Forecast
 from app.domain.model.geocoding import Location 
 from app.infra.external.model.geocoding_response import OpenMeteoGeocodingResponse
+from app.infra.external.model.forecast_request import OpenMeteoForecastRequest
 
 
 from app.infra.external.config import (
@@ -9,15 +9,10 @@ from app.infra.external.config import (
     GEOCODING_BASE_URL,
 )
 
-async def get_forecast() -> dict:
-    
-    params = Forecast(
-        latitude=-23.55,
-        longitude=-46.63
-    )
+async def get_forecast(request: OpenMeteoForecastRequest) -> dict:
   
     async with httpx.AsyncClient(timeout=10.0) as client:
-        response = await client.get(FORECAST_BASE_URL, params=params.model_dump(exclude_none=True))
+        response = await client.get(FORECAST_BASE_URL, params=request.model_dump(exclude_none=True))
         response.raise_for_status()
 
         return response.json()

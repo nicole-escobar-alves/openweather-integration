@@ -1,13 +1,21 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Query
-from app.infra.external.open_meteo_client import get_forecast
+from app.api.schemas.forecast_request import ForecastRequest
+from app.api.schemas.forecast_response import ForecastResponse
+from fastapi import APIRouter, Depends, Query
+
+from app.api.dependecies import get_weather_forecast_service
+
+from app.service.forecast_service import WeatherForecastService
 
 router = APIRouter(
     prefix="/weather",
     tags = ["Weather"]
 )
 
-@router.get("/forecast")
-async def weather():
-    return await get_forecast()
+@router.get("/weather_forecast", response_model=list[ForecastResponse])
+async def get_forecast(
+    forecast: Annotated[ForecastRequest, Query()],
+    service: Annotated[WeatherForecastService, Depends(get_weather_forecast_service)]
+):
+    return await service.get_weather_forecast(forecast)

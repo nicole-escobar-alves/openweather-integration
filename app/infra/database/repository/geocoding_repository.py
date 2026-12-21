@@ -1,6 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from sqlalchemy.dialects.postgresql import insert
+
 from app.domain.mapper.geocoding_mapper import GeocodingMapper
 from app.domain.model.geocoding import Location
 from app.infra.database.entity.geocoding_entity import GeocodingEntity
@@ -14,26 +16,45 @@ class GeocodingRepository:
     async def get_by_geocoding_id(
         self,
         geocoding_id: int
-    ) -> GeocodingEntity | None:
+    ) -> Location | None:
 
         query = select(GeocodingEntity).where(
             GeocodingEntity.external_id == geocoding_id
         )
 
         result = await self.db.execute(query)
-
-        return result.scalar_one_or_none()
-
-
-    async def create(self, locations: list[Location]) -> list[Location]:
-
-        if not locations: 
-            return []
         
+        return GeocodingMapper.from_entity(result.scalar_one_or_none())
+
+
+    async def save_or_update(
+        self,
+        locations: list[Location]
+    ) -> list[Location]:
+
+        if not locations:
+            return []
+
         entities = GeocodingMapper.to_entity_list(locations)
 
-        self.db.add_all(entities)
+        values = GeocodingMapper.to_insert_values(entities)
 
-        await self.db.flush()
+        statement = insert(GeocodingEntity).values(values)
 
-        return GeocodingMapper.from_entity_list(entities)
+        statement = statement.on_conflict_do_update(
+            index_elements=["external_id"],
+            set_={
+                "name": statement.excluded.name,
+                "latitude": statement.excluded.latitude,
+                "longitude": statement.excluded.longitude,
+                "elevation": statement.excluded.elevation,
+                "country_id": statement.excluded.country_id,
+                "country": statement.excluded.country,
+            }
+        ).returning(GeocodingEntity)
+
+        result = await self.db.execute(statement)
+
+        saved_entities = result.scalars().all()
+
+        return GeocodingMapper.from_entity_list(saved_entities)
