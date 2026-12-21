@@ -24,7 +24,12 @@ class GeocodingRepository:
 
         result = await self.db.execute(query)
         
-        return GeocodingMapper.from_entity(result.scalar_one_or_none())
+        entity = result.scalar_one_or_none()
+
+        if entity is None:
+            return None
+
+        return GeocodingMapper.from_entity(entity)
 
 
     async def save_or_update(

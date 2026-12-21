@@ -1,5 +1,4 @@
-
-from http.client import HTTPException
+from fastapi import HTTPException
 
 from app.api.schemas.forecast_request import ForecastRequest
 

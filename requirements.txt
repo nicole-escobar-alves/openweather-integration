@@ -15,4 +15,5 @@ pydantic-settings
 
 # Testing
 pytest
-pytest-cov
+pytest-asyncio
+respx

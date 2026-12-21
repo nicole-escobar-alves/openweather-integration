@@ -26,11 +26,7 @@ class GeocodingService:
     
     async def get_geocoding_by_id(
         self,
-        id: int
+        geocoding_id: int
     ) -> Location:
 
-        result = await GeocodingRepository.get_by_geocoding_id(id)
-        
-        GeocodingMapper.from_entity(result)
-
-        return await GeocodingMapper.from_entity(result)
+        return await self.repository.get_by_geocoding_id(geocoding_id)
