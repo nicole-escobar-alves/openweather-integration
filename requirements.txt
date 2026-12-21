@@ -6,13 +6,14 @@ uvicorn[standard]
 httpx
 
 # Database
-sqlalchemy
 psycopg[binary]
 alembic
+sqlalchemy[asyncio]
 
 # Configuration and validation
 pydantic-settings
 
 # Testing
 pytest
-pytest-cov
+pytest-asyncio
+respx

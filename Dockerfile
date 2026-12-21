@@ -14,7 +14,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 #From application to docker
 COPY ./app ./app
+COPY tests ./tests
 
 EXPOSE 8080
 
-CMD ["python", "-m", "app.main"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8080"]
