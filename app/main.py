@@ -4,6 +4,7 @@ from app.api.controller.forecast_controller import router as weather_router
 from app.api.controller.geocoding_controller import router as geocoding_router
 
 from fastapi import FastAPI
+import logging
 
 from app.infra.database.base import Base
 from app.infra.database.connections import engine
@@ -12,15 +13,36 @@ from app.infra.database.connections import engine
 from app.infra.database.entity.geocoding_entity import GeocodingEntity
 from app.infra.database.entity.forecast_entity import WeatherForecastEntity
 
+# Configuração dos logs
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+
+logger = logging.getLogger(__name__)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    logger.info("Starting application...")
+    logger.info("Connecting to database...")
 
-    async with engine.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+    try:
+        async with engine.begin() as connection:
+            logger.info("Database connected. Creating tables...")
 
-    yield
+            await connection.run_sync(Base.metadata.create_all)
 
-    await engine.dispose()
+            logger.info("Tables created successfully.")
+
+        yield
+
+    except Exception:
+        logger.exception("Application startup failed.")
+        raise
+
+    finally:
+        logger.info("Disposing database engine...")
+        await engine.dispose()
     
 app = FastAPI(
     title = "OpenWeather Integration",
